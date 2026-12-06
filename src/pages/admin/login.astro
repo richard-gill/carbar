@@ -1,0 +1,99 @@
+---
+export const prerender = false;
+
+import Base from '../../layouts/Base.astro';
+import { allowLoginAttempt, checkCredentials, isAdminConfigured, isLoggedIn, startSession } from '../../lib/auth';
+
+if (isLoggedIn(Astro.cookies)) return Astro.redirect('/admin');
+
+const configured = isAdminConfigured();
+let error = '';
+let username = '';
+
+if (Astro.request.method === 'POST' && configured) {
+  const form = await Astro.request.formData();
+  if (!(await allowLoginAttempt(Astro.clientAddress))) {
+    error = 'Too many attempts. Please wait 15 minutes and try again.';
+  } else if (checkCredentials(String(form.get('username') ?? ''), String(form.get('password') ?? ''))) {
+    startSession(Astro.cookies);
+    return Astro.redirect('/admin', 303);
+  } else {
+    username = String(form.get('username') ?? '').slice(0, 120);
+    error = 'That username or password isn’t right.';
+  }
+  Astro.response.status = 401;
+}
+---
+
+<Base title="Staff login" noindex>
+  <section class="section">
+    <div class="container narrow">
+      <div class="panel">
+        <p class="label red">Staff only</p>
+        <h1>Tap list login</h1>
+        {
+          configured ? (
+            <form method="post">
+              <label for="username" class="label">Username (email)</label>
+              <input id="username" name="username" type="email" autocomplete="username" value={username} required autofocus />
+              <label for="password" class="label">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required />
+              {error && <p class="error" role="alert">{error}</p>}
+              <button class="btn btn-red" type="submit">Log in</button>
+            </form>
+          ) : (
+            <p class="error">
+              The admin login hasn’t been set up yet. Add <code>ADMIN_USERNAME</code>, <code>ADMIN_PASSWORD</code> and{' '}
+              <code>SESSION_SECRET</code> to the project’s environment variables.
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .narrow {
+    max-width: 460px;
+  }
+  .panel {
+    background: #fffaf0;
+    border: 3px solid var(--navy);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 var(--red);
+    padding: 2.5rem 2rem;
+  }
+  .red {
+    color: var(--red);
+  }
+  h1 {
+    font-size: 2.2rem;
+    text-transform: uppercase;
+  }
+  form {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  label {
+    font-size: 0.85rem;
+  }
+  input {
+    font: inherit;
+    padding: 0.8rem 1rem;
+    border: 2px solid var(--navy);
+    border-radius: 10px;
+    background: #fff;
+  }
+  button {
+    justify-content: center;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+  .error {
+    color: var(--red-deep);
+    font-weight: 600;
+    margin: 0;
+  }
+</style>

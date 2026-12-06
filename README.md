@@ -28,7 +28,12 @@ Staff log in at **`/admin`** with a shared password to tick which beers are pour
 - Environment variables: `ADMIN_USERNAME` (an email; case doesn't matter), `ADMIN_PASSWORD`, `SESSION_SECRET`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`
 - Change the username or password: for each environment (production, preview, development), run `vercel env rm ADMIN_PASSWORD <env>`, then `vercel env add ADMIN_PASSWORD <env>`. Then run `vercel env pull .env.local --yes` and redeploy
 
-> On this PC, both the Vercel CLI and `npm run dev` need `$env:NODE_USE_SYSTEM_CA='1'`, because security software intercepts HTTPS. Without it, the dev server can't reach the database. Run `vercel env pull .env.local --yes` to get local env vars.
+Run `vercel env pull .env.local --yes` to get local env vars. If Node reports `SELF_SIGNED_CERT_IN_CHAIN` (common behind HTTPS-inspecting security software), set `NODE_USE_SYSTEM_CA=1` before running the Vercel CLI or `npm run dev`.
+
+### Security
+
+- Secrets live only in Vercel environment variables and the git-ignored `.env.local`. Never commit `.env*` or `.vercel/`.
+- To log everyone out, replace `SESSION_SECRET` with a new random value and redeploy.
+- Admin form posts from other sites are rejected (Astro's origin check). Admin pages send no-frame, no-cache and noindex headers (`src/middleware.ts`).
 
 Old car-bar.com URLs (`/our-beers`, `/houselager`, `/neipa`, etc.) redirect to the new pages. See `astro.config.mjs`.
-# carbar

@@ -1,0 +1,165 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import BeerCard from '../../components/BeerCard.astro';
+import { beers, type Beer } from '../../data/beers';
+
+export function getStaticPaths() {
+  return beers.map((beer) => ({ params: { slug: beer.slug }, props: { beer } }));
+}
+
+interface Props {
+  beer: Beer;
+}
+const { beer } = Astro.props;
+const others = beers.filter((b) => b.slug !== beer.slug).slice(0, 3);
+const og = await getImage({ src: beer.image, width: 1000, format: 'webp' });
+---
+
+<Base title={beer.name} description={`${beer.name} (${beer.abv} ABV) — ${beer.tagline} ${beer.description.slice(0, 110)}…`} image={og.src}>
+  <section class="beer" style={`--accent:${beer.accent}`}>
+    <div class="container grid">
+      <div class="clip">
+        <Image src={beer.image} alt={`${beer.name} pump clip artwork`} width={640} height={640} loading="eager" />
+      </div>
+      <div class="info">
+        <a href="/beers" class="back label">← All beers</a>
+        <p class="label style">{beer.style}</p>
+        <h1>{beer.name}</h1>
+        <div class="stats">
+          <div><span class="label">ABV</span><strong>{beer.abv}</strong></div>
+          <div>
+            <span class="label">Available</span>
+            <strong class="avail">{beer.availability.join(' · ')}</strong>
+          </div>
+        </div>
+        <h2 class="label">Tasting notes</h2>
+        <p class="desc">{beer.description}</p>
+        <ul class="tags">
+          {beer.tags.map((t) => <li class="label">{t}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section more">
+    <div class="container">
+      <div class="section-head">
+        <p class="label">Keep exploring</p>
+        <h2>More from the bar</h2>
+      </div>
+      <div class="others">
+        {others.map((b) => <BeerCard beer={b} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .beer {
+    background:
+      linear-gradient(160deg, color-mix(in srgb, var(--accent) 22%, var(--cream)) 0%, var(--cream) 65%);
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+    border-bottom: 3px solid var(--navy);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .clip {
+    filter: drop-shadow(0 22px 30px rgb(0 0 0 / 0.25));
+    max-width: 520px;
+    justify-self: center;
+  }
+  .back {
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--navy);
+    opacity: 0.7;
+  }
+  .back:hover {
+    opacity: 1;
+  }
+  .style {
+    color: var(--red);
+    margin: 1.5rem 0 0;
+  }
+  h1 {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    text-transform: uppercase;
+    margin: 0.3rem 0 1.5rem;
+    text-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .stats {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .stats div {
+    background: var(--navy);
+    color: var(--cream);
+    border-radius: var(--radius);
+    padding: 0.8rem 1.3rem;
+    display: grid;
+  }
+  .stats .label {
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+  .stats strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.7rem;
+    line-height: 1.1;
+  }
+  .stats .avail {
+    font-family: var(--font-label);
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-top: 0.3rem;
+  }
+  h2.label {
+    font-size: 1rem;
+    color: var(--red);
+    margin-bottom: 0.5rem;
+  }
+  .desc {
+    font-size: 1.2rem;
+    max-width: 38rem;
+  }
+  .tags {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .tags li {
+    border: 2px solid var(--navy);
+    border-radius: 999px;
+    padding: 0.25rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .tags li:nth-child(odd)::before {
+    content: '★ ';
+    color: var(--red);
+  }
+  .more {
+    background: var(--cream-deep);
+  }
+  .others {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2rem;
+  }
+  @media (max-width: 820px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

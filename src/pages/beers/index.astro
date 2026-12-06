@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import BeerCard from '../../components/BeerCard.astro';
+import { beers } from '../../data/beers';
+---
+
+<Base title="Our Beers" description="Discover fresh local craft beers from Car Bar — lagers, IPAs and pale ales, American spirit, British brewed.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="label ruled">The line-up</p>
+      <h1>Our Beers</h1>
+      <p class="lead">
+        Seven beers, seven classic rides. Each one brewed fresh, packed with flavour and built for
+        easy drinking.
+      </p>
+    </div>
+  </section>
+
+  <section class="section list">
+    <div class="container grid">
+      {beers.map((beer) => <BeerCard beer={beer} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-hero {
+    background: var(--navy);
+    color: var(--cream);
+    padding-block: clamp(3rem, 7vw, 5rem);
+    text-align: center;
+  }
+  .page-hero .label {
+    color: var(--cream-deep);
+  }
+  h1 {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    text-transform: uppercase;
+    text-shadow: 4px 4px 0 var(--red);
+    margin-top: 0.5rem;
+  }
+  .lead {
+    max-width: 38rem;
+    margin: 0 auto;
+    font-size: 1.15rem;
+    opacity: 0.9;
+  }
+  .list {
+    background:
+      radial-gradient(circle at 1px 1px, rgb(20 33 61 / 0.08) 1px, transparent 0) 0 0 / 22px 22px,
+      var(--cream-deep);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2rem;
+  }
+</style>

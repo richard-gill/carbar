@@ -1,0 +1,160 @@
+---
+// Rendered on demand as a server island, so the homepage stays static
+// while the tap list is always fresh.
+import { Image } from 'astro:assets';
+import { getTapList, resolveTaps, type ResolvedTap, type TapList } from '../lib/taps';
+
+let list: TapList | null = null;
+try {
+  list = await getTapList();
+} catch (err) {
+  console.error('Could not load tap list', err);
+}
+const taps: ResolvedTap[] = list ? resolveTaps(list) : [];
+---
+
+<div class="board">
+  {
+    taps.length > 0 ? (
+      <ul class="taps">
+        {taps.map((tap, i) =>
+          tap.kind === 'house' ? (
+            <li>
+              <a href={`/beers/${tap.beer.slug}`} class="tap">
+                <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                <Image src={tap.beer.image} alt="" width={96} height={96} class="clip" />
+                <span class="name">
+                  <strong>{tap.beer.name}</strong>
+                  <small>{tap.beer.style}</small>
+                </span>
+                <span class="abv">{tap.beer.abv}</span>
+              </a>
+            </li>
+          ) : (
+            <li>
+              <div class="tap">
+                <span class="num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="clip guest" aria-hidden="true">★</span>
+                <span class="name">
+                  <strong>{tap.name}</strong>
+                  <small>{['Guest', tap.brewery, tap.style].filter(Boolean).join(' · ')}</small>
+                </span>
+                {tap.abv && <span class="abv">{tap.abv}</span>}
+              </div>
+            </li>
+          ),
+        )}
+      </ul>
+    ) : (
+      <p class="empty">Our tap list is being updated. Pop in to see what’s pouring!</p>
+    )
+  }
+  {list?.note && <p class="note">★ {list.note} ★</p>}
+</div>
+
+<style>
+  .board {
+    max-width: 880px;
+    margin-inline: auto;
+  }
+  .taps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 0.9rem;
+  }
+  .tap {
+    display: grid;
+    grid-template-columns: auto 64px 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.1rem;
+    background: rgb(247 236 214 / 0.06);
+    border: 1px solid rgb(247 236 214 / 0.18);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--cream);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  a.tap:hover {
+    background: rgb(247 236 214 / 0.12);
+    border-color: var(--red);
+  }
+  .num {
+    font-family: var(--font-label);
+    font-weight: 700;
+    color: var(--red);
+    filter: brightness(1.5);
+    font-size: 1.1rem;
+  }
+  .clip {
+    width: 64px;
+    height: 64px;
+  }
+  .guest {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 3px double var(--cream-deep);
+    color: var(--cream-deep);
+    font-size: 1.6rem;
+  }
+  .name {
+    display: grid;
+    line-height: 1.2;
+    min-width: 0;
+  }
+  .name strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+  }
+  .name small {
+    font-family: var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+  }
+  .abv {
+    font-family: var(--font-label);
+    font-weight: 700;
+    background: var(--cream);
+    color: var(--navy);
+    border-radius: 999px;
+    padding: 0.15rem 0.7rem;
+  }
+  .empty {
+    text-align: center;
+    font-size: 1.2rem;
+    opacity: 0.85;
+  }
+  .note {
+    text-align: center;
+    margin: 2rem 0 0;
+    font-family: var(--font-label);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 1.15rem;
+    color: #f2c94c;
+  }
+  @media (max-width: 480px) {
+    .taps {
+      grid-template-columns: 1fr;
+    }
+    .tap {
+      grid-template-columns: 48px 1fr auto;
+      gap: 0.75rem;
+    }
+    .num {
+      display: none;
+    }
+    .clip {
+      width: 48px;
+      height: 48px;
+    }
+  }
+</style>
