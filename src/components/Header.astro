@@ -1,0 +1,138 @@
+---
+import { site } from '../data/site';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href="/" class="logo" aria-label="Car Bar home">
+      <span class="script">Car Bar</span>
+      <span class="logo-sub label">Craft Beer</span>
+    </a>
+
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" />
+    <label for="nav-toggle" class="burger" aria-label="Toggle menu"><span></span></label>
+
+    <nav aria-label="Main">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={item.href} class="label" aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--navy);
+    color: var(--cream);
+    border-bottom: 4px solid var(--red);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 74px;
+  }
+  .logo {
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .logo .script {
+    font-size: 2.1rem;
+    color: var(--cream);
+    text-shadow: 2px 2px 0 var(--red);
+  }
+  .logo-sub {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--cream-deep);
+    margin-top: 0.2rem;
+    padding-left: 0.3rem;
+  }
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    text-decoration: none;
+    font-size: 1.05rem;
+    padding-block: 0.3rem;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  .nav-toggle,
+  .burger {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .burger {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+    }
+    .burger span,
+    .burger span::before,
+    .burger span::after {
+      content: '';
+      display: block;
+      width: 26px;
+      height: 3px;
+      background: var(--cream);
+      border-radius: 2px;
+      position: relative;
+    }
+    .burger span::before {
+      position: absolute;
+      top: -8px;
+    }
+    .burger span::after {
+      position: absolute;
+      top: 8px;
+    }
+    nav {
+      position: absolute;
+      inset: 100% 0 auto 0;
+      background: var(--navy);
+      border-bottom: 4px solid var(--red);
+      display: none;
+    }
+    nav ul {
+      flex-direction: column;
+      gap: 0;
+      padding: 0.5rem 1.25rem 1.25rem;
+    }
+    nav li a {
+      display: block;
+      padding: 0.8rem 0;
+    }
+    .nav-toggle:checked ~ nav {
+      display: block;
+    }
+  }
+</style>

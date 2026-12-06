@@ -1,0 +1,99 @@
+---
+import { site } from '../data/site';
+import { beers } from '../data/beers';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container grid">
+    <div>
+      <p class="script brand">Car Bar</p>
+      <p class="label strap">{site.strapline}</p>
+      <p class="muted">Craft beer, brewed with a love of classic cars and good company.</p>
+    </div>
+    <div>
+      <h2 class="label">Our Beers</h2>
+      <ul>
+        {beers.map((b) => <li><a href={`/beers/${b.slug}`}>{b.name}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="label">Find Us</h2>
+      <p>{site.location.area}<br />{site.location.postcode}</p>
+      <p><a href={site.location.mapsUrl} target="_blank" rel="noopener">Open in Google Maps →</a></p>
+    </div>
+  </div>
+  <div class="container legal">
+    <p>© {year} {site.legalName}. All rights reserved.</p>
+    <p class="drinkaware">Please drink responsibly. Over 18s only.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--navy-deep);
+    color: var(--cream);
+    padding-top: 4rem;
+    border-top: 6px solid var(--red);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 2.5rem;
+    padding-bottom: 3rem;
+  }
+  .brand {
+    font-size: 2.6rem;
+    margin: 0;
+    line-height: 1;
+    text-shadow: 2px 2px 0 var(--red);
+  }
+  .strap {
+    color: var(--cream-deep);
+    margin: 0.6rem 0 1rem;
+  }
+  .muted {
+    opacity: 0.75;
+    max-width: 30ch;
+  }
+  h2 {
+    font-family: var(--font-label);
+    color: var(--red);
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    filter: brightness(1.4);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  a {
+    text-decoration: none;
+    opacity: 0.85;
+  }
+  a:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+  .legal {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-top: 1px solid rgb(247 236 214 / 0.15);
+    padding-block: 1.25rem;
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+  .legal p {
+    margin: 0;
+  }
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,172 @@
+@import '@fontsource/alfa-slab-one/400.css';
+@import '@fontsource/lobster/400.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/600.css';
+
+:root {
+  --cream: #f7ecd6;
+  --cream-deep: #efdcb8;
+  --navy: #14213d;
+  --navy-deep: #0c1529;
+  --red: #c1272d;
+  --red-deep: #96191e;
+  --sky: #5b8fc7;
+  --ink: #1d1d1f;
+
+  --font-display: 'Alfa Slab One', Georgia, serif;
+  --font-script: 'Lobster', cursive;
+  --font-label: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Barlow', system-ui, sans-serif;
+
+  --radius: 14px;
+  --max: 1180px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--navy);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 0 0 0.5em;
+  letter-spacing: 0.01em;
+}
+
+.container {
+  width: min(100% - 2.5rem, var(--max));
+  margin-inline: auto;
+}
+
+.script {
+  font-family: var(--font-script);
+  font-weight: 400;
+}
+
+.label {
+  font-family: var(--font-label);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.95rem;
+}
+
+/* Decorative "— TEXT —" rule like the pump clips */
+.ruled {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.ruled::before,
+.ruled::after {
+  content: '';
+  width: 2.2rem;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn-red {
+  background: var(--red);
+  color: var(--cream);
+}
+.btn-red:hover {
+  background: var(--red-deep);
+}
+.btn-outline {
+  border-color: currentColor;
+}
+.btn-outline:hover {
+  background: var(--cream);
+  color: var(--navy);
+}
+
+.section {
+  padding-block: clamp(4rem, 9vw, 7rem);
+}
+
+.section-head {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+.section-head h2 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  text-transform: uppercase;
+}
+.section-head .label {
+  color: var(--red);
+}
+
+/* Stars divider */
+.stars {
+  color: var(--red);
+  letter-spacing: 0.6em;
+  font-size: 0.9rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,448 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BeerCard from '../components/BeerCard.astro';
+import OnTap from '../components/OnTap.astro';
+import { beers, getBeer } from '../data/beers';
+import { site } from '../data/site';
+
+const heroClips = ['pale-ale', 'house-lager', 'session-ipa'].map((s) => getBeer(s)!);
+const sessionIpa = getBeer('session-ipa')!;
+---
+
+<Base description="Discover the best craft beers and local flavours at Car Bar — American spirit, British brewed, in Sutton Weaver, Cheshire.">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="label ruled kicker">★ Craft Beer ★</p>
+        <h1>
+          <span class="script hero-script">Car Bar</span>
+          <span class="hero-big">Fresh. Local.<br />Full Throttle.</span>
+        </h1>
+        <p class="lead">
+          Hand-crafted lagers, IPAs and pale ales with <strong>American spirit</strong> — proudly{' '}
+          <strong>British brewed</strong>. Pull up, pour one and soak up the classic-car vibes.
+        </p>
+        <div class="ctas">
+          <a class="btn btn-red" href="/beers">Explore our beers</a>
+          <a class="btn btn-outline" href="/visit">Find us</a>
+        </div>
+      </div>
+      <div class="hero-clips" aria-hidden="true">
+        {
+          heroClips.map((b, i) => (
+            <div class={`hclip hclip-${i}`}>
+              <Image src={b.image} alt="" width={520} height={520} loading="eager" />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- STRAPLINE MARQUEE -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track label">
+      {
+        Array.from({ length: 2 }).map(() => (
+          <span>
+            {beers.map((b) => (
+              <>
+                {b.name} <em>{b.abv}</em> ★{' '}
+              </>
+            ))}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- ON TAP NOW (live, edited at /admin) -->
+  <section class="section on-tap" id="on-tap">
+    <div class="container">
+      <div class="section-head">
+        <p class="label"><span class="live" aria-hidden="true"></span> Pouring today</p>
+        <h2>On Tap Now</h2>
+        <p class="stars">★★★</p>
+      </div>
+      <OnTap server:defer>
+        <p slot="fallback" class="tap-loading">Checking the taps…</p>
+      </OnTap>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="section intro">
+    <div class="container intro-grid">
+      <div>
+        <p class="label ruled red">Our Story</p>
+        <h2>American spirit.<br /><span class="red">British brewed.</span></h2>
+      </div>
+      <div class="intro-text">
+        <p>
+          Car Bar is where a love of classic American muscle cars and pick-up trucks meets
+          proper British brewing. Every beer wears its own vintage ride on the pump clip — and
+          every pint is brewed to be fresh, flavourful and seriously moreish.
+        </p>
+        <p>
+          From our crisp <a href="/beers/house-lager">House Lager</a> to the juicy, hazy{' '}
+          <a href="/beers/neipa">NEIPA</a>, there’s something on the bar for every kind of
+          drinker. Come and discover your new favourite local craft beer.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEERS -->
+  <section class="section beers-section">
+    <div class="container">
+      <div class="section-head">
+        <p class="label">On the bar</p>
+        <h2>Our Beers</h2>
+        <p class="stars">★★★</p>
+      </div>
+      <div class="beer-grid">
+        {beers.slice(0, 6).map((beer) => <BeerCard beer={beer} />)}
+      </div>
+      <p class="center"><a class="btn btn-red" href="/beers">See the full line-up</a></p>
+    </div>
+  </section>
+
+  <!-- TAKEAWAY FEATURE -->
+  <section class="feature">
+    <div class="container feature-grid">
+      <div class="feature-img">
+        <Image src={sessionIpa.image} alt="Session IPA pump clip" width={560} height={560} />
+      </div>
+      <div>
+        <p class="label ruled">Take one home</p>
+        <h2>Session IPA<br /><span class="script">in cans</span></h2>
+        <p>
+          Our hop-forward {sessionIpa.abv} Session IPA is available on draught <em>and</em> in cans to
+          take away. Zesty citrus, juicy tropical fruit and a crisp, lingering bitterness — the
+          perfect road-trip companion (for the passengers).
+        </p>
+        <a class="btn btn-red" href={`/beers/${sessionIpa.slug}`}>Tasting notes</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section class="section visit">
+    <div class="container visit-card">
+      <div>
+        <p class="label ruled red">Pull up a stool</p>
+        <h2>Come and find us</h2>
+        <p>
+          You’ll find Car Bar in {site.location.area}, Cheshire ({site.location.postcode}). Check our
+          Google listing for directions and today’s opening times.
+        </p>
+        <div class="ctas">
+          <a class="btn btn-red" href={site.location.mapsUrl} target="_blank" rel="noopener">Get directions</a>
+          <a class="btn btn-outline navy" href="/visit">Visit info</a>
+        </div>
+      </div>
+      <div class="plate" aria-hidden="true">
+        <span class="plate-top">Car Bar</span>
+        <span class="plate-main">WA7 3EH</span>
+        <span class="plate-bottom">Craft Beer</span>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* HERO */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--navy) 0%, #23406e 60%, #3c6aa3 100%);
+    color: var(--cream);
+    padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 30% 12% at 15% 80%, rgb(255 255 255 / 0.18), transparent),
+      radial-gradient(ellipse 25% 10% at 80% 88%, rgb(255 255 255 / 0.15), transparent),
+      radial-gradient(ellipse 40% 14% at 50% 100%, rgb(255 255 255 / 0.12), transparent),
+      repeating-linear-gradient(90deg, transparent 0 38px, rgb(255 255 255 / 0.025) 38px 40px);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+  .kicker {
+    color: var(--cream-deep);
+  }
+  h1 {
+    margin: 0.5rem 0 1.5rem;
+  }
+  .hero-script {
+    display: block;
+    font-size: clamp(4rem, 11vw, 7.5rem);
+    line-height: 0.95;
+    text-shadow: 4px 4px 0 var(--red);
+  }
+  .hero-big {
+    display: block;
+    font-size: clamp(2rem, 4.6vw, 3.4rem);
+    text-transform: uppercase;
+    margin-top: 0.7rem;
+    color: var(--cream);
+    text-shadow: 3px 3px 0 var(--navy-deep);
+  }
+  .lead {
+    font-size: 1.2rem;
+    max-width: 34rem;
+    opacity: 0.92;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .hero-clips {
+    position: relative;
+    aspect-ratio: 1 / 0.9;
+  }
+  .hclip {
+    position: absolute;
+    width: 58%;
+    filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.4));
+    animation: float 6s ease-in-out infinite;
+  }
+  .hclip-0 {
+    left: 0;
+    top: 8%;
+    transform: rotate(-12deg);
+    animation-delay: -1s;
+  }
+  .hclip-2 {
+    right: 0;
+    top: 8%;
+    transform: rotate(12deg);
+    animation-delay: -3s;
+  }
+  .hclip-1 {
+    left: 21%;
+    top: 26%;
+    z-index: 2;
+    width: 60%;
+  }
+  @keyframes float {
+    50% {
+      translate: 0 -12px;
+    }
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--red);
+    color: var(--cream);
+    overflow: hidden;
+    border-block: 3px solid var(--navy);
+    padding-block: 0.75rem;
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: scroll 40s linear infinite;
+    font-size: 1.15rem;
+  }
+  .ticker-track span {
+    padding-right: 1rem;
+    white-space: nowrap;
+  }
+  .ticker em {
+    font-style: normal;
+    opacity: 0.75;
+  }
+  @keyframes scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ON TAP */
+  .on-tap {
+    background:
+      radial-gradient(circle at 1px 1px, rgb(247 236 214 / 0.06) 1px, transparent 0) 0 0 / 20px 20px,
+      var(--navy-deep);
+    color: var(--cream);
+  }
+  .on-tap .section-head h2 {
+    color: var(--cream);
+    text-shadow: 4px 4px 0 var(--red);
+  }
+  .on-tap .section-head .label {
+    color: #f2c94c;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .live {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 0 rgb(74 222 128 / 0.6);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 10px rgb(74 222 128 / 0);
+    }
+  }
+  .tap-loading {
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  /* INTRO */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .intro h2 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    text-transform: uppercase;
+  }
+  .red {
+    color: var(--red);
+  }
+  .intro-text p {
+    font-size: 1.15rem;
+  }
+  .intro-text a {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  /* BEERS */
+  .beers-section {
+    background:
+      radial-gradient(circle at 1px 1px, rgb(20 33 61 / 0.08) 1px, transparent 0) 0 0 / 22px 22px,
+      var(--cream-deep);
+  }
+  .beer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2rem;
+  }
+  .center {
+    text-align: center;
+    margin-top: 3rem;
+  }
+
+  /* FEATURE */
+  .feature {
+    background: #1e5631;
+    color: var(--cream);
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .feature h2 {
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    text-transform: uppercase;
+  }
+  .feature h2 .script {
+    text-transform: none;
+    color: #f2c94c;
+  }
+  .feature p {
+    font-size: 1.15rem;
+    max-width: 34rem;
+    margin-bottom: 2rem;
+  }
+  .feature-img {
+    max-width: 440px;
+    justify-self: center;
+    filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.35));
+    rotate: -6deg;
+  }
+
+  /* VISIT */
+  .visit-card {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    background: #fffaf0;
+    border: 3px solid var(--navy);
+    border-radius: 20px;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    box-shadow: 10px 10px 0 var(--red);
+  }
+  .visit h2 {
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    text-transform: uppercase;
+  }
+  .btn-outline.navy {
+    color: var(--navy);
+  }
+  .btn-outline.navy:hover {
+    background: var(--navy);
+    color: var(--cream);
+  }
+  .plate {
+    justify-self: center;
+    display: grid;
+    text-align: center;
+    background: #f4c430;
+    color: var(--ink);
+    border: 4px solid var(--ink);
+    border-radius: 12px;
+    padding: 0.6rem 2rem 0.7rem;
+    font-family: var(--font-label);
+    font-weight: 700;
+    text-transform: uppercase;
+    box-shadow: inset 0 0 0 4px #f4c430, inset 0 0 0 6px var(--ink);
+    rotate: 4deg;
+  }
+  .plate-top,
+  .plate-bottom {
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+  }
+  .plate-main {
+    font-size: clamp(2.6rem, 6vw, 3.6rem);
+    line-height: 1;
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid,
+    .intro-grid,
+    .feature-grid,
+    .visit-card {
+      grid-template-columns: minmax(0, 1fr);
+    }    .hero-clips {
+      max-width: 460px;
+      width: 100%;
+      justify-self: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hclip,
+    .ticker-track {
+      animation: none;
+    }
+  }
+</style>
